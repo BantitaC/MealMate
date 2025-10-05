@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>รอแอดมินยืนยัน</title>
+    <style>
+        body { font-family: sans-serif; background: #fff8f7; margin: 0; }
+        .center-box {
+            max-width: 400px;
+            margin: 120px auto;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.10);
+            padding: 40px 24px;
+            text-align: center;
+        }
+        .pending {
+            color: #B73630;
+            font-size: 2em;
+            margin-bottom: 16px;
+        }
+        .btn-order {
+            background: #B73630;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin-top: 20px;
+            display: none;
+        }
+        .btn-order:hover {
+            background: #a12e28;
+        }
+    </style>
+    <script>
+        function checkStatus() {
+            fetch('/check-booking-status/{{ booking.id }}/')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'confirmed') {
+                        document.querySelector('.pending').textContent = '✅ แอดมินยืนยันแล้ว!';
+                        document.querySelector('.btn-order').style.display = 'block';
+                    }
+                });
+        }
+        // ตรวจสอบสถานะทุก 3 วินาที
+        setInterval(checkStatus, 3000);
+        // ตรวจสอบครั้งแรก
+        checkStatus();
+    </script>
+</head>
+<body>
+    <div class="center-box">
+        <div class="pending">⏳ กำลังรอแอดมินยืนยันโต๊ะของคุณ...</div>
+        <div>โต๊ะที่จอง: <b>{{ booking.table.table_number }}</b></div>
+        <div style="margin-top:18px; color:#888;">โปรดรอสักครู่ เมื่อแอดมินยืนยันแล้วจะสามารถเข้าสู่หน้าสั่งอาหารได้</div>
+        <button class="btn-order" onclick="window.location.href='/order/?table_id={{ booking.table.id }}'">เข้าสู่หน้าสั่งอาหาร</button>
+    </div>
+</body>
+</html>

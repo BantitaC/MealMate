@@ -63,3 +63,17 @@ class Order_Status_History(models.Model):
 
     # def __str__(self):
     #     return f"{self.order.id} - {self.status} at {self.changed_at}"
+
+class TableBooking(models.Model):
+    table = models.ForeignKey(Table, on_delete=models.CASCADE)
+    customer = models.ForeignKey(CustomerProfile, on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)
+    STATUS_CHOICES = [
+        ('pending', 'Pending'),
+        ('confirmed', 'Confirmed'),
+        ('rejected', 'Rejected'),
+    ]
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='pending')
+
+    def __str__(self):
+        return f"Booking {self.id} - Table {self.table.table_number} ({self.status})"

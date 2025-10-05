@@ -78,7 +78,7 @@ DATABASES = {
         "ENGINE": "django.db.backends.postgresql",
         "NAME": "mealmate",
         "USER": "postgres",
-        "PASSWORD": "789123",
+        "PASSWORD": "123456",
         "HOST": "localhost",
         "PORT": "5432",
     }

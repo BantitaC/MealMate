@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>ออกจากระบบ</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            background: #fff8f7;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        .logout-container {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.10);
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        .logo {
+            color: #B73630;
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+        .btn-logout {
+            background: #B73630;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-right: 10px;
+        }
+        .btn-logout:hover {
+            background: #a12e28;
+        }
+        .btn-cancel {
+            background: #ccc;
+            color: #333;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-cancel:hover {
+            background: #bbb;
+        }
+    </style>
+</head>
+<body>
+    <div class="logout-container">
+        <div class="logo">MealMate</div>
+        <h2>ออกจากระบบ</h2>
+        <p>คุณต้องการออกจากระบบหรือไม่?</p>
+        
+        <form method="post" style="display: inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn-logout">ออกจากระบบ</button>
+        </form>
+        <a href="javascript:history.back()" class="btn-cancel">ยกเลิก</a>
+    </div>
+</body>
+</html>

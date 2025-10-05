@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>ประวัติออเดอร์ของฉัน</title>
+    <style>
+        .navbar { width:100vw; background:#fff; box-shadow:0 4px 12px -2px rgba(0,0,0,0.13); display:flex; align-items:center; justify-content:space-between; height:64px; position:fixed; left:0; right:0; top:0; z-index:100; padding:0 10px; margin:0; }
+        .navbar-logo { display:flex; align-items:center; font-size:1.6em; font-weight:bold; color:#B73630; letter-spacing:1px; }
+        .navbar-actions { display:flex; align-items:center; gap:24px; }
+        .navbar-actions a { color:#B73630; text-decoration:none; font-size:1.1em; font-weight:500; padding:8px 18px; border-radius:8px; transition:background 0.15s; }
+        .container { max-width: 1100px; margin:104px auto 40px auto; padding:0 16px; }
+        h2 { color:#B73630; text-align:center; }
+        .order-card { background:#fff; border:2.5px solid #B73630; border-radius:16px; box-shadow:0 4px 16px rgba(0,0,0,0.10); padding:16px; margin-bottom:16px; }
+        .order-header { display:flex; justify-content:space-between; margin-bottom:10px; }
+        .order-id { font-weight:bold; color:#B73630; }
+        .order-status { font-weight:bold; }
+        .order-items { margin-top:8px; }
+        .item-row { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #eee; }
+        .pill { padding:4px 10px; border-radius:999px; background:#f5eaea; color:#B73630; font-weight:600; font-size:0.9em; }
+        @media (max-width: 700px) { .order-header { flex-direction:column; gap:8px; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-logo">
+            <span>MealMate</span>
+        </div>
+        <div class="navbar-actions">
+            <a href="{% if current_table_id %}{% url 'order_food_page' %}?table_id={{ current_table_id }}{% else %}{% url 'order_food_page' %}{% endif %}">ORDER</a>
+            <a href="{% url 'order_history' %}">STATUS</a>
+            <form method="post" action="{% url 'logout' %}" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" style="background:none;border:none;color:#B73630;font-size:1.1em;font-weight:500;padding:8px 18px;border-radius:8px;cursor:pointer;">LOG OUT</button>
+            </form>
+        </div>
+    </nav>
+    <div class="container">
+        <h2>สถานะออเดอร์ของฉัน</h2>
+        {% for order in orders %}
+        <div class="order-card">
+            <div class="order-header">
+                <div>
+                    <span class="order-id">Order #{{ order.id }}</span>
+                    <span style="margin-left:10px;">โต๊ะ {{ order.table.table_number }}</span>
+                </div>
+                <div class="order-status pill">
+                    {% if order.status == 'pending' %}รอแอดมินยืนยัน{% elif order.status == 'preparing' %}กำลังเตรียมอาหาร{% elif order.status == 'served' %}เสิร์ฟแล้ว{% elif order.status == 'billed' %}ออกบิลแล้ว{% else %}{{ order.get_status_display }}{% endif %}
+                </div>
+            </div>
+            <div class="order-items">
+                {% for oi in order.order_item_set.all %}
+                <div class="item-row">
+                    <span>{{ oi.menu_item.name }}</span>
+                    <span>x {{ oi.quantity }}</span>
+                </div>
+                {% empty %}
+                <div class="item-row" style="justify-content:center;color:#777;">ไม่มีรายการ</div>
+                {% endfor %}
+            </div>
+            <div style="margin-top:12px;">
+                <a href="{% url 'order_status_page' order.id %}" class="pill" style="text-decoration:none;">ดูรายละเอียด</a>
+            </div>
+        </div>
+        {% empty %}
+        <div style="text-align:center;color:#777;">ยังไม่มีออเดอร์</div>
+        {% endfor %}
+    </div>
+</body>
+</html>

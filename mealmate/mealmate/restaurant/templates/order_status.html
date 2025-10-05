@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>สถานะออเดอร์</title>
+    <style>
+        body { font-family: sans-serif; background: #fff8f7; margin: 0; }
+        .container { max-width: 900px; margin: 60px auto; background: #fff; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.10); padding: 24px; }
+        h2 { color: #B73630; text-align: center; }
+        .status { text-align:center; font-size: 1.4em; margin: 16px 0; }
+        .grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+        .card { background:#fff; border: 2.5px solid #B73630; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.10); padding:16px; }
+        .items { }
+        .item-row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #eee; }
+        .item-name { color:#B73630; font-weight:600; }
+        .timeline { }
+        .timeline-item { padding: 8px 0; border-bottom: 1px solid #eee; display:flex; justify-content:space-between; }
+        .controls { display:flex; gap:12px; margin-top: 20px; }
+        .btn { background:#B73630; color:#fff; border:none; border-radius:8px; padding:10px 16px; cursor:pointer; text-decoration:none; }
+        .btn:hover { background:#a12e28; }
+        @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+    </style>
+    <script>
+        function humanizeStatus(s) {
+            if (s === 'pending') return 'รอแอดมินยืนยัน';
+            if (s === 'preparing') return 'กำลังเตรียมอาหาร';
+            if (s === 'served') return 'เสิร์ฟแล้ว';
+            if (s === 'billed') return 'ออกบิลแล้ว';
+            return s;
+        }
+        function poll() {
+            fetch('/order-status/{{ order.id }}/check/')
+              .then(r=>r.json())
+              .then(d=>{
+                document.getElementById('status').textContent = humanizeStatus(d.status);
+              });
+        }
+        setInterval(poll, 4000);
+        window.onload = poll;
+    </script>
+</head>
+<body>
+    <nav class="navbar" style="width:100vw;background:#fff;box-shadow:0 4px 12px -2px rgba(0,0,0,0.13);display:flex;align-items:center;justify-content:space-between;height:64px;position:fixed;left:0;right:0;top:0;z-index:100;padding:0 10px;margin:0;">
+        <div class="navbar-logo" style="display:flex;align-items:center;font-size:1.6em;font-weight:bold;color:#B73630;letter-spacing:1px;">
+            <span>MealMate</span>
+        </div>
+        <div class="navbar-actions" style="display:flex;align-items:center;gap:24px;">
+            <a href="{% if current_table_id %}{% url 'order_food_page' %}?table_id={{ current_table_id }}{% else %}{% url 'order_food_page' %}{% endif %}" style="color:#B73630;text-decoration:none;font-size:1.1em;font-weight:500;padding:8px 18px;border-radius:8px;">ORDER</a>
+            <a href="{% url 'order_history' %}" style="color:#B73630;text-decoration:none;font-size:1.1em;font-weight:500;padding:8px 18px;border-radius:8px;">STATUS</a>
+            <form method="post" action="{% url 'logout' %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" style="background:none;border:none;color:#B73630;font-size:1.1em;font-weight:500;padding:8px 18px;border-radius:8px;cursor:pointer;">LOG OUT</button>
+            </form>
+        </div>
+    </nav>
+    <div class="container" style="max-width: 900px; margin: 104px auto 40px auto; background: #fff; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.10); padding: 24px;">
+        <h2>สถานะออเดอร์ #{{ order.id }}</h2>
+        <div class="grid">
+            <div class="card items">
+                <h3 style="margin:0 0 12px 0; color:#B73630;">รายการที่สั่ง</h3>
+                {% for oi in order.order_item_set.all %}
+                <div class="item-row">
+                    <span class="item-name">{{ oi.menu_item.name }}</span>
+                    <span>x {{ oi.quantity }}</span>
+                </div>
+                {% empty %}
+                <div class="item-row" style="justify-content:center; color:#777;">ไม่มีรายการ</div>
+                {% endfor %}
+            </div>
+            <div class="card timeline">
+                <h3 style="margin:0 0 12px 0; color:#B73630;">ไทม์ไลน์สถานะ</h3>
+                {% for h in history %}
+                <div class="timeline-item">
+                    <span>{% if h.status == 'pending' %}รอแอดมินยืนยัน{% elif h.status == 'preparing' %}กำลังเตรียมอาหาร{% elif h.status == 'served' %}เสิร์ฟแล้ว{% elif h.status == 'billed' %}ออกบิลแล้ว{% else %}{{ h.get_status_display }}{% endif %}</span>
+                    <span>{{ h.changed_at }}</span>
+                </div>
+                {% empty %}
+                <div class="timeline-item" style="justify-content:center; color:#777;">ไม่มีประวัติสถานะ</div>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="controls">
+            <a class="btn" href="{% url 'order_food_page' %}?table_id={{ order.table.id }}">Add Menu</a>
+        </div>
+    </div>
+    <script>
+        document.getElementById('status').textContent = humanizeStatus('{{ order.status }}');
+    </script>
+</body>
+</html>

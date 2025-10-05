@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>ตะกร้าสินค้า</title>
+    <style>
+        .navbar {
+            width: 100vw;
+            background: #fff;
+            box-shadow: 0 4px 12px -2px rgba(0,0,0,0.13);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+            position: fixed;
+            left: 0;
+            right: 0;
+            top: 0;
+            z-index: 100;
+            padding: 0 10px;
+            margin: 0;
+        }
+        .navbar-logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.6em;
+            font-weight: bold;
+            color: #B73630;
+            letter-spacing: 1px;
+        }
+        .navbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+        .navbar-actions a {
+            color: #B73630;
+            text-decoration: none;
+            font-size: 1.1em;
+            font-weight: 500;
+            padding: 8px 18px;
+            border-radius: 8px;
+            transition: background 0.15s;
+        }
+        .navbar-actions a:hover {
+            background: #f5eaea;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 104px auto 40px auto;
+            padding: 0 16px;
+        }
+        .cart-item {
+            display: flex;
+            align-items: center;
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.10);
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 2.5px solid #B73630;
+        }
+        .item-img {
+            width: 80px;
+            height: 80px;
+            background: #eee;
+            border-radius: 12px;
+            object-fit: cover;
+            margin-right: 20px;
+        }
+        .item-info {
+            flex: 1;
+        }
+        .item-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #B73630;
+            margin-bottom: 8px;
+        }
+        .item-price {
+            font-size: 1.1em;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        .item-quantity {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .qty-btn {
+            background: #B73630;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            width: 30px;
+            height: 30px;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .qty-btn:hover {
+            background: #a12e28;
+        }
+        .qty-input {
+            width: 50px;
+            text-align: center;
+            font-size: 1.1em;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            padding: 4px;
+        }
+        .item-total {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #B73630;
+            margin-left: 20px;
+        }
+        .cart-summary {
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.10);
+            padding: 24px;
+            margin-top: 20px;
+            border: 2.5px solid #B73630;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 1.1em;
+        }
+        .total-row {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #B73630;
+            border-top: 2px solid #B73630;
+            padding-top: 12px;
+            margin-top: 12px;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            margin-top: 24px;
+        }
+        .btn-add-menu {
+            background: #4CAF50;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 16px 32px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+            flex: 1;
+        }
+        .btn-add-menu:hover {
+            background: #45a049;
+        }
+        .btn-confirm {
+            background: #B73630;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 16px 32px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+            flex: 1;
+        }
+        .btn-confirm:hover {
+            background: #a12e28;
+        }
+        .empty-cart {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+        .empty-cart h3 {
+            color: #B73630;
+            margin-bottom: 16px;
+        }
+        @media (max-width: 600px) {
+            .navbar {
+                height: 54px;
+                padding: 0 10px;
+            }
+            .container {
+                margin-top: 74px;
+                padding: 0 2vw;
+            }
+            .cart-item {
+                flex-direction: column;
+                text-align: center;
+            }
+            .item-img {
+                margin-right: 0;
+                margin-bottom: 16px;
+            }
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-logo">
+            <span>MealMate</span>
+        </div>
+        <div class="navbar-actions">
+            <a href="#">PROFILE</a>
+            <a href="{% if current_table_id %}{% url 'order_food_page' %}?table_id={{ current_table_id }}{% else %}{% url 'order_food_page' %}{% endif %}">ORDER</a>
+            <a href="{% url 'order_history' %}">STATUS</a>
+            <form method="post" action="{% url 'logout' %}" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" style="background: none; border: none; color: #B73630; text-decoration: none; font-size: 1.1em; font-weight: 500; padding: 8px 18px; border-radius: 8px; transition: background 0.15s; cursor: pointer;">LOG OUT</button>
+            </form>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <h2 style="text-align: center; margin-bottom: 30px;">ตะกร้าสินค้า</h2>
+        
+        {% if cart_items %}
+            <div class="cart-items">
+                {% for item in cart_items %}
+                <div class="cart-item">
+                    <img class="item-img" src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=80&q=80" alt="{{ item.menu_item.name }}">
+                    <div class="item-info">
+                        <div class="item-name">{{ item.menu_item.name }}</div>
+                        <div class="item-price">{{ item.menu_item.price }} บาท</div>
+                        <div class="item-quantity">
+                            <button class="qty-btn" onclick="updateQuantity({{ item.id }}, -1)">-</button>
+                            <input class="qty-input" id="qty-{{ item.id }}" value="{{ item.quantity }}" readonly>
+                            <button class="qty-btn" onclick="updateQuantity({{ item.id }}, 1)">+</button>
+                        </div>
+                    </div>
+                    <div class="item-total">{{ item.total_price }} บาท</div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="cart-summary">
+                <div class="summary-row">
+                    <span>จำนวนรายการ:</span>
+                    <span>{{ cart_items|length }} รายการ</span>
+                </div>
+                <div class="summary-row">
+                    <span>ยอดรวม:</span>
+                    <span>{{ total_amount }} บาท</span>
+                </div>
+                <div class="total-row">
+                    <span>รวมทั้งสิ้น:</span>
+                    <span>{{ total_amount }} บาท</span>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <a href="{% url 'order_food_page' %}?table_id={{ table_id }}" class="btn-add-menu">Add Menu</a>
+                <button class="btn-confirm" onclick="confirmOrder()">Confirm Order</button>
+            </div>
+        {% else %}
+            <div class="empty-cart">
+                <h3>ตะกร้าว่าง</h3>
+                <p>ยังไม่มีรายการอาหารในตะกร้า</p>
+                <a href="{% url 'order_food_page' %}?table_id={{ table_id }}" class="btn-add-menu" style="display: inline-block; margin-top: 20px; padding: 12px 24px; background: #B73630; color: #fff; text-decoration: none; border-radius: 8px;">เพิ่มเมนู</a>
+            </div>
+        {% endif %}
+    </div>
+    
+    <script>
+        function updateQuantity(itemId, delta) {
+            // ส่ง AJAX request อัพเดทจำนวน
+            fetch('/update-cart-item/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                },
+                body: JSON.stringify({
+                    menu_item_id: itemId,
+                    quantity_delta: delta
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                }
+            });
+        }
+        
+        function confirmOrder() {
+            if (confirm('ยืนยันการสั่งอาหารหรือไม่?')) {
+                // ส่ง AJAX request ยืนยันออเดอร์
+                fetch('/confirm-order/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                    },
+                    body: JSON.stringify({ table_id: '{{ table_id }}' })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('สั่งอาหารเรียบร้อย!');
+                        window.location.href = '/order-status/' + data.order_id + '/';
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Order Food</title>
+    <style>
+        .navbar {
+            width: 100vw;
+            background: #fff;
+            box-shadow: 0 4px 12px -2px rgba(0,0,0,0.13);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+            position: fixed;
+            left: 0;
+            right: 0;
+            top: 0;
+            z-index: 100;
+            padding: 0 10px;
+            margin: 0;
+        }
+        .navbar-logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.6em;
+            font-weight: bold;
+            color: #B73630;
+            letter-spacing: 1px;
+        }
+        .navbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+        .navbar-actions a {
+            color: #B73630;
+            text-decoration: none;
+            font-size: 1.1em;
+            font-weight: 500;
+            padding: 8px 18px;
+            border-radius: 8px;
+            transition: background 0.15s;
+        }
+        .navbar-actions a:hover {
+            background: #f5eaea;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 104px auto 40px auto;
+            padding: 0 16px;
+        }
+        .msg { color: green; text-align: center; margin-bottom: 10px; }
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+        .menu-card {
+            display: flex;
+            align-items: center;
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.10);
+            padding: 16px;
+            gap: 18px;
+            border: 2.5px solid #B73630;
+        }
+        .menu-img {
+            width: 90px;
+            height: 90px;
+            background: #eee;
+            border-radius: 12px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+        .menu-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .menu-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #B73630;
+        }
+        .menu-desc {
+            font-size: 0.98em;
+            color: #555;
+        }
+        .menu-price {
+            font-size: 1.1em;
+            color: #222;
+        }
+        .menu-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .qty-btn {
+            background: #B73630;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            width: 32px;
+            height: 32px;
+            font-size: 1.3em;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .qty-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .qty-input {
+            width: 40px;
+            text-align: center;
+            font-size: 1.1em;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            margin: 0 4px;
+        }
+        .cart-btn {
+            display: block;
+            width: 100%;
+            margin: 36px auto 0 auto;
+            padding: 18px 0;
+            background: #B73630;
+            color: #fff;
+            font-size: 1.3em;
+            font-weight: bold;
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.10);
+            cursor: pointer;
+            transition: background 0.18s;
+            text-decoration: none;
+            text-align: center;
+        }
+        .cart-btn:hover {
+            background: #a12e28;
+        }
+        @media (max-width: 1000px) {
+            .menu-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 700px) {
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <script>
+        function getCsrf() {
+            const el = document.querySelector('[name=csrfmiddlewaretoken]');
+            return el ? el.value : '';
+        }
+        function setQty(id, val) {
+            const input = document.getElementById('qty-' + id);
+            input.value = val;
+        }
+        function updateCart(menuId, delta, maxStock) {
+            fetch('/update-cart-item/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCsrf()
+                },
+                body: JSON.stringify({ menu_item_id: menuId, quantity_delta: delta })
+            }).then(r => r.json()).then(data => {
+                if (data.success) {
+                    const newQty = data.new_quantity || 0;
+                    setQty(menuId, newQty);
+                }
+            });
+        }
+        function updateQty(id, delta, max) {
+            // delegate to server; UI will update from response
+            updateCart(id, delta, max);
+        }
+    </script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-logo">
+            <span>MealMate</span>
+        </div>
+        <div class="navbar-actions">
+            <a href="#">PROFILE</a>
+            <a href="{% if current_table_id %}{% url 'order_food_page' %}?table_id={{ current_table_id }}{% else %}{% url 'order_food_page' %}{% endif %}">ORDER</a>
+            <a href="{% url 'order_history' %}">STATUS</a>
+            <form method="post" action="{% url 'logout' %}" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" style="background: none; border: none; color: #B73630; text-decoration: none; font-size: 1.1em; font-weight: 500; padding: 8px 18px; border-radius: 8px; transition: background 0.15s; cursor: pointer;">LOG OUT</button>
+            </form>
+        </div>
+    </nav>
+    <div class="container">
+        <h2 style="text-align:center;">สั่งอาหาร</h2>
+        {% if message %}<div class="msg">{{ message }}</div>{% endif %}
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="table_id" value="{{ selected_table_id }}">
+            <div class="menu-grid">
+            {% for rec in menu_items_data %}
+                {% with item=rec.item qty=rec.quantity %}
+                <div class="menu-card">
+                    <img class="menu-img" src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=90&q=80" alt="{{ item.name }}">
+                    <div class="menu-info">
+                        <div class="menu-title">{{ item.name }}</div>
+                        <div class="menu-desc">{{ item.description|default:'ไม่มีรายละเอียด' }}</div>
+                        <div class="menu-price">{{ item.price }} บาท</div>
+                        <div class="menu-actions">
+                            <button type="button" class="qty-btn" onclick="updateQty('{{ item.id }}', -1, {{ item.stock }})">-</button>
+                            <input class="qty-input" id="qty-{{ item.id }}" name="quantity_{{ item.id }}" type="number" min="0" max="{{ item.stock }}" value="{{ qty|default:0 }}" readonly>
+                            <button type="button" class="qty-btn" onclick="updateQty('{{ item.id }}', 1, {{ item.stock }})" {% if item.stock <= 0 %}disabled{% endif %}>+</button>
+                        </div>
+                        <div style="font-size:0.95em; color:#888; margin-top:2px;">เหลือ {{ item.stock }} ชิ้น</div>
+                    </div>
+                </div>
+                {% endwith %}
+            {% endfor %}
+            </div>
+            <a href="{% url 'cart' %}?table_id={{ selected_table_id }}" class="cart-btn">Check your order (Cart)</a>
+        </form>
+    </div>
+</body>
+</html>
+
